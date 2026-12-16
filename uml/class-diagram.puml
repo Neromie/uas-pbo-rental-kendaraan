@@ -1,0 +1,204 @@
+@startuml RentalKendaraan
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+hide empty members
+title Class Diagram - Aplikasi Rental Kendaraan
+
+class Main {
+  {static} - input: Scanner
+  {static} - rental: RentalService
+  --
+  {static} + main(args: String[]): void
+  {static} - isiDataAwal(): void
+  {static} - tampilkanMenu(): void
+  {static} - menuLihatKendaraan(): void
+  {static} - menuDaftarPelanggan(): void
+  {static} - menuSewa(): void
+  {static} - menuPengembalian(): void
+  {static} - menuPembayaran(): void
+  {static} - menuRiwayat(): void
+  {static} - menuSimulasiBiaya(): void
+  {static} - bacaTeks(label: String): String
+  {static} - bacaAngka(label: String): int
+}
+
+class RentalService <<Singleton>> {
+  {static} - instance: RentalService
+  - daftarKendaraan: List<Kendaraan>
+  - daftarPelanggan: List<Pelanggan>
+  - daftarTransaksi: List<Transaksi>
+  - counterPelanggan: int
+  --
+  - RentalService()
+  {static} + getInstance(): RentalService
+  + tambahKendaraan(kendaraan: Kendaraan): void
+  + daftarPelanggan(nama: String, noHp: String): Pelanggan
+  + sewaKendaraan(idPelanggan: String, platNomor: String, hari: int): Transaksi
+  + kembalikanKendaraan(idTransaksi: String, hariPemakaian: int): Transaksi
+  + prosesPembayaran(idTransaksi: String, metode: Pembayaran): boolean
+  + hitungTotalPendapatan(): double
+  + cariKendaraan(platNomor: String): Kendaraan
+  + cariPelanggan(idPelanggan: String): Pelanggan
+  + cariTransaksi(idTransaksi: String): Transaksi
+  + getDaftarKendaraan(): List<Kendaraan>
+  + getKendaraanTersedia(): List<Kendaraan>
+  + getDaftarPelanggan(): List<Pelanggan>
+  + getDaftarTransaksi(): List<Transaksi>
+}
+
+class Transaksi {
+  {static} - counter: int
+  - idTransaksi: String
+  - pelanggan: Pelanggan
+  - kendaraan: Kendaraan
+  - tanggalSewa: LocalDate
+  - lamaSewa: int
+  - hariTelat: int
+  - denda: double
+  - status: StatusTransaksi
+  - struk: Struk
+  --
+  + Transaksi(pelanggan: Pelanggan, kendaraan: Kendaraan, lamaSewa: int)
+  + getBiayaSewa(): double
+  + prosesPengembalian(hariPemakaian: int): void
+  + getTotalBayar(): double
+  + selesaikanPembayaran(metode: Pembayaran): boolean
+  + ringkasan(): String
+  + getIdTransaksi(): String
+  + getPelanggan(): Pelanggan
+  + getKendaraan(): Kendaraan
+  + getTanggalSewa(): LocalDate
+  + getLamaSewa(): int
+  + getHariTelat(): int
+  + getDenda(): double
+  + getStatus(): StatusTransaksi
+  + getStruk(): Struk
+}
+
+class Pelanggan {
+  - idPelanggan: String
+  - nama: String
+  - noHp: String
+  --
+  + Pelanggan(idPelanggan: String, nama: String, noHp: String)
+  + getIdPelanggan(): String
+  + getNama(): String
+  + getNoHp(): String
+  + setNoHp(noHp: String): void
+}
+
+enum StatusTransaksi {
+  DISEWA
+  DIKEMBALIKAN
+  LUNAS
+}
+
+class Struk {
+  - noStruk: String
+  - tanggalBayar: LocalDate
+  - namaPelanggan: String
+  - infoKendaraan: String
+  - lamaSewa: int
+  - hariTelat: int
+  - biayaSewa: double
+  - denda: double
+  - total: double
+  - metodeBayar: String
+  --
+  ~ Struk(transaksi: Transaksi, metode: Pembayaran)
+  + cetak(): String
+  + getNoStruk(): String
+  + getTotal(): double
+}
+
+abstract class Kendaraan {
+  - platNomor: String
+  - merk: String
+  - tarifPerHari: double
+  - tersedia: boolean
+  --
+  + Kendaraan(platNomor: String, merk: String, tarifPerHari: double)
+  {abstract} + hitungBiaya(hari: int): double
+  {abstract} + hitungDenda(hariTelat: int): double
+  {abstract} + getJenis(): String
+  + cetak(): String
+  {static} - validasiTarif(tarif: double): double
+  + getPlatNomor(): String
+  + getMerk(): String
+  + getTarifPerHari(): double
+  + setTarifPerHari(tarifPerHari: double): void
+  + isTersedia(): boolean
+  + setTersedia(tersedia: boolean): void
+}
+
+class Motor {
+  - cc: int
+  --
+  + Motor(platNomor: String, merk: String, tarifPerHari: double, cc: int)
+  + hitungBiaya(hari: int): double
+  + hitungDenda(hariTelat: int): double
+  + getJenis(): String
+  + getCc(): int
+}
+
+class Mobil {
+  - kapasitasPenumpang: int
+  --
+  + Mobil(platNomor: String, merk: String, tarifPerHari: double, kapasitasPenumpang: int)
+  + hitungBiaya(hari: int): double
+  + hitungDenda(hariTelat: int): double
+  + getJenis(): String
+  + getKapasitasPenumpang(): int
+}
+
+interface Cetakable {
+  --
+  + cetak(): String
+}
+
+interface Pembayaran {
+  --
+  + bayar(jumlah: double): boolean
+  + getNamaMetode(): String
+}
+
+class PembayaranTunai {
+  - uangDiterima: double
+  - kembalian: double
+  --
+  + PembayaranTunai(uangDiterima: double)
+  + bayar(jumlah: double): boolean
+  + getNamaMetode(): String
+  + getUangDiterima(): double
+  + getKembalian(): double
+}
+
+class PembayaranTransfer {
+  - namaBank: String
+  - noRekening: String
+  --
+  + PembayaranTransfer(namaBank: String, noRekening: String)
+  + bayar(jumlah: double): boolean
+  + getNamaMetode(): String
+  + getNamaBank(): String
+  + getNoRekening(): String
+}
+
+Motor --|> Kendaraan
+Mobil --|> Kendaraan
+Kendaraan ..|> Cetakable
+Struk ..|> Cetakable
+PembayaranTunai ..|> Pembayaran
+PembayaranTransfer ..|> Pembayaran
+RentalService "1" o-- "0..*" Kendaraan : mengelola
+RentalService "1" o-- "0..*" Pelanggan : mengelola
+RentalService "1" o-- "0..*" Transaksi : mencatat
+Transaksi "0..*" --> "1" Pelanggan : penyewa
+Transaksi "0..*" --> "1" Kendaraan : disewa
+Transaksi "1" *-- "0..1" Struk : memiliki
+Transaksi --> "1" StatusTransaksi : status
+Transaksi ..> Pembayaran : menggunakan
+RentalService ..> Pembayaran
+Main --> "1" RentalService : memakai
+@enduml
